@@ -31,7 +31,7 @@ export const loginUser = async (req, res) => {
     const { email, password } = req.body;
 
     const user = await usermodel.findOne({ email });
-    if (!user) return res.status(404).json({ message: "User not found" });
+    if (!user) return res.status(404).json({ message: "Invalid credentials" });
 
     const isMatch = await comparePassword(password, user.password);
     if (!isMatch)
@@ -40,7 +40,7 @@ export const loginUser = async (req, res) => {
     //token generate
     generatedToken(user, res);
 
-    res.json({ message: "Login successful", token, user });
+    res.json({ message: "Login successful", user });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
