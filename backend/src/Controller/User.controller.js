@@ -1,6 +1,9 @@
 import usermodel from "../Models/User.model.js";
 import { generatedToken } from "../Utils/generatedtoken.utils.js";
-import {comparePassword,hashPassword,} from "../Utils/hashingpassword.utils.js";
+import {
+  comparePassword,
+  hashPassword,
+} from "../Utils/hashingpassword.utils.js";
 
 export const registerUser = async (req, res) => {
   try {
@@ -37,20 +40,17 @@ export const loginUser = async (req, res) => {
     if (!isMatch)
       return res.status(400).json({ message: "Invalid credentials" });
 
+    
+    if (user.isActive === false) {
+      return res.status(300).json({
+        message: "your account is deactive",
+      });
+    }
+
     //token generate
     generatedToken(user, res);
 
     res.json({ message: "Login successful", user });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-export const getUsers = async (req, res) => {
-  try {
-    const userId = req.user.id
-    const users = await usermodel.find({_id:userId}).select("-password");
-    res.json(users);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
